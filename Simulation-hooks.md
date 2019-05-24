@@ -1,5 +1,3 @@
-# Simulation hooks
-
 Quartz issues several events during simulation that are related to the simulation state itself and that we refer as *hooks*.
 
 A publish/subscribe pattern is used so that third-party objects may be informed to one or more of the following events, depending on what they subscribed for: 
