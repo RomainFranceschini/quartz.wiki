@@ -5,5 +5,5 @@ This section contains all constructors and methods necessary to setup, configure
   * [Coupled model](coupled)
   * [DSDE](dsde)
   * [MultiPDEVS](multipdevs)
-+ [Time](time)
++ [Time](Time)
 + [Simulation](simulation)
