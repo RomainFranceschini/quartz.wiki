@@ -1,5 +1,5 @@
 In this section, we will give various examples illustrating the features provided in the Quartz framework.
 
-* [Observing models](Observation)
+* [Observing models](Observing-models)
 * [Simulation hooks](Hooks)
-* [Runtime model checking](RuntimeCheck)
+* [Runtime model checking](Runtime-checking)
