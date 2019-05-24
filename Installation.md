@@ -1,5 +1,3 @@
-# Installation
-
 This section describes all steps for installing Quartz.
 
 ## Requirements
