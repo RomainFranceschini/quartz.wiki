@@ -1,5 +1,3 @@
-# Observing models
-
 Quartz provides a simple publish/subscribe mechanism to observe both the state of a model and its ports based on the Observer pattern.
 While being simulated, a model and its ports can inform a set of third-party objects either when a state transition occur, or when a message is sent over ports.
 
