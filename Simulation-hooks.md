@@ -15,7 +15,8 @@ However, it is possible to execute a simulation step-by-step (see [the Simulatio
 ## Being notified
 
 A `Notifier` provides a mechanism for broadcasting hooks during simulation.
-A default instance is provided (`Quartz::Hooks.notifier`) so that objects can register to hooks.
+An instance can be associated during `Simulation` initialization (`Simulation#notifier`) so that objects can register to hooks.
+Otherwise, a default instance is provided with a `Simulation`.
 
 Hooks can be dispatched either to `Proc`s or to `Notifiable` objects.
 They can register to a hook using the `#subscribe` method. 
@@ -41,8 +42,8 @@ Allowed events to register for are:
 failures = 0
 successes = 0
 
-Quartz::Hooks.notifier.subscribe(Quartz::Hooks::POST_SIMULATION) { successes += 1 }
-Quartz::Hooks.notifier.subscribe(Quartz::Hooks::POST_ABORT) { failures += 1 }
+simulation.notifier.subscribe(Quartz::Hooks::POST_SIMULATION) { successes += 1 }
+simulation.notifier.subscribe(Quartz::Hooks::POST_ABORT) { failures += 1 }
 ```
 
 ### Register to hooks with a Notifiable object
@@ -64,6 +65,8 @@ class MyNotifiable
   end
 end
 
-Quartz::Hooks.notifier.subscribe(Quartz::Hooks::POST_SIMULATION, self)
-Quartz::Hooks.notifier.subscribe(Quartz::Hooks::POST_ABORT, self)
+notifiable = MyNotifiable.new
+
+simulation.notifier.subscribe(Quartz::Hooks::POST_SIMULATION, notifiable)
+simulation.notifier.subscribe(Quartz::Hooks::POST_ABORT, notifiable)
 ```
