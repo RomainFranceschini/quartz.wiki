@@ -17,7 +17,7 @@ Crystal applications and libraries are expected to have a `shard.yml` file at th
 ```yaml
 dependencies:
   quartz:
-    github: rumenzu/quartz
+    github: RomainFranceschini/quartz
 ```
 
 Then, resolve dependencies with shards to install Quartz and its requirements as a dependency of your project:
