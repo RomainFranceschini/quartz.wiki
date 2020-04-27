@@ -1,7 +1,7 @@
 * [Home](Home)
 * [Installation](Installation)
 * [Simulated time](Time)
-* [Models](Models)
+* [Defining models](Models)
     - [PDEVS](PDEVS)
     - [Coupled model](Coupled)
     - [DSDE](DSDE)
