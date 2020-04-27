@@ -11,3 +11,7 @@ The following features are supported:
 - Heterogeneous models, e.g. coupling discrete-event and discrete-time models.
 - Model and / or ports observers.
 - Simulation hooks.
+
+***
+
+[Next: Installation](Installation)
