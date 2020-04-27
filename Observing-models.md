@@ -46,3 +46,7 @@ model = MyModel.new("mymodel")
 model.output_port(:out).add_observer(MyObserver.new)
 Quartz::Simulation.new(model).simulate
 ```
+
+*** 
+
+[Next: Simulation hooks](Simulation-hooks)
