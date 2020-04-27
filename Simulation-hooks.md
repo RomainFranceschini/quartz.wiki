@@ -10,7 +10,7 @@ Those events can be useful at many different levels.
 For example, the modeler can use them in its models to prepare or cleanup resources before and after a simulation (e.g. open or closing a file). 
 
 Note that no events are issued each time there is a simulation tick for performance reasons.
-However, it is possible to execute a simulation step-by-step (see [the Simulation API](api/simulation.md)).
+However, it is possible to execute a simulation step-by-step.
 
 ## Being notified
 
