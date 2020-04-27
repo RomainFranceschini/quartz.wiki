@@ -162,3 +162,7 @@ When coupling models with extremely disparate scales, it is possible that a mode
 
 This means a model with a coarser precision sends an output event that is perceived as an input event by a model with a finer precision. 
 The latter model was inactive for a duration that exceeds the 1000**5 - 1 limit when the duration is converted to the finer precision.
+
+***
+
+[Next: Defining models](Models)
