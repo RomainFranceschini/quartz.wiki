@@ -134,12 +134,14 @@ end
 The virtual time at which a receiver model gets an input from a model with a finer precision is truncated to the receiver precision. For example, consider the two following models with different
 assigned precisions:
 
+```
 +---------+     +---------+
 |         |     |         |
 |    A    +---->+    B    |
 |         |     |         |
 |  micro  |     |  milli  |
 +---------+     +---------+
+```
 
 Model 'A' generates values sent to the passive model 'B'.
 If the base time unit represents seconds, when model 'A' sends its first output value, say at time *5320μs*, the model 'B', which operates at a greater scale will *perceive* the input event from 'A' in *milliseconds*. The elapsed time since last 'B' activation is then *5ms*.
