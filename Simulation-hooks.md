@@ -70,3 +70,7 @@ notifiable = MyNotifiable.new
 simulation.notifier.subscribe(Quartz::Hooks::POST_SIMULATION, notifiable)
 simulation.notifier.subscribe(Quartz::Hooks::POST_ABORT, notifiable)
 ```
+
+***
+
+[Next: Runtime checks](Runtime-checking)
