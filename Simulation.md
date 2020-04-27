@@ -3,7 +3,7 @@ Quartz simulations are runned using a `Quartz::Simulation` instance.
 Initializing a simulation requires a model as an argument:
 
 ```crystal
-model = model = QueuingSystem.new("queuing_system")
+model = QueuingSystem.new("queuing_system")
 simulation = Simulation.new(model)
 ```
 
@@ -111,3 +111,6 @@ simulation = Simulation.new(model, run_validations: true)
 
 See the related [page](Runtime-checking)
 
+***
+
+[Next: features](Features)
