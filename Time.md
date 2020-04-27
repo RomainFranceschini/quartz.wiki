@@ -20,6 +20,16 @@ Duration.new(30, -2)            # 30 micro time units
 Duration.new(2)                 # 2 time units
 ```
 
+### Scale
+
+`Scale` values are used to represent the precision level at which a `Model` is able to process inputs, as well as express the duration of its internal state. It is an approximation of the degree to which `Duration` values are altered.
+
+The multiscale time representation rely on a base-1000 SI time unit, which is used to represent one scale from the next.
+`Scale` values store precision levels with a Int8 integer, which means scales can go from 1000^-128 to 1000^127. The base scale is 1000^0.
+
+Convenient constants are defined for common scales, ranging from zepto (1000^-7) to zetta (1000^7), e.g. `Scale::ZEPTO`, ..., `Scale::MILLI`, `Scale::BASE`, `Scale::KILO`, ..., `Scale::ZETTA`.
+Otherwise, scale values can be initialized with an integer, e.g. `Scale.new(-3)`.
+
 ### Representable values
 
 The maximum representable duration for a chosen scale is 1000^5 - 1. 
@@ -79,16 +89,6 @@ Quartz also extends numbers with convenient methods to build duration values:
 Finally, the `Quartz.duration` is provided, and must receive a number literal along with an
 optional scale unit. The scale unit can be specified with a constant expression (e.g. "kilo")
 or with a `Scale` value.
-
-### Scale
-
-`Scale` values are used to represent the precision level at which a `Model` is able to process inputs, as well as express the duration of its internal state. It is an approximation of the degree to which `Duration` values are altered.
-
-The multiscale time representation rely on a base-1000 SI time unit, which is used to represent one scale from the next.
-`Scale` values store precision levels with a Int8 integer, which means scales can go from 1000^-128 to 1000^127. The base scale is 1000^0.
-
-Convenient constants are defined for common scales, ranging from zepto (1000^-7) to zetta (1000^7), e.g. `Scale::ZEPTO`, ..., `Scale::MILLI`, `Scale::BASE`, `Scale::KILO`, ..., `Scale::ZETTA`.
-Otherwise, scale values can be initialized with an integer, e.g. `Scale.new(-3)`.
 
 ### Durations and floats
 
