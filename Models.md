@@ -161,4 +161,8 @@ end
 
 Those types now can be sent between ports.
 
-To learn how you can send or read values to/from prots, jump to the model behaviour sections ([Discrete event models](PDEVS), [Discrete time models](DTSS)).
+To learn how you can send or read values to/from prots, jump to the next pages about model behaviours.
+
+***
+
+[Next: Discrete event models](PDEVS), or [skip to: discrete time models](DTSS)
