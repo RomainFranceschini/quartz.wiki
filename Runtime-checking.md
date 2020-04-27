@@ -68,3 +68,7 @@ class MyModel < Quartz::AtomicModel
   check_with CustomChecker
 end
 ```
+
+***
+
+[Next: Underlying theory](Theory)
