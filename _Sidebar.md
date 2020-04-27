@@ -13,4 +13,5 @@
   - [Simulation hooks](Simulation-hooks)
   - [Runtime model checking](Runtime-checking)
   - [Logging](Logging)
+* [Underlying theory](Theory)
 * [Roadmap](Roadmap)
