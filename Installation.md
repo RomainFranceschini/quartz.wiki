@@ -43,3 +43,7 @@ Add `require "quartz"` to your main project file.
 
 You are now ready to use Quartz API.
 
+
+***
+
+[Next: Time representation](Time)
