@@ -2,6 +2,7 @@ The following features are considered:
 
 - [ ] Re-introduce calendar queue and ladder queue
 - [ ] Merge DPDEMAS (agent-based models)
+- [ ] Tracers
 - [ ] Typed ports
 - [ ] Runtime checks on port values
 - [ ] Distributed simulations
