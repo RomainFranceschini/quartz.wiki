@@ -1,14 +1,12 @@
-This section describes the different types of models available 
+This section describes the different types of models available
 and describes how to define their behaviour and state.
 
-The basic building blocks are *atomic* models, for which you can define a state, 
-a behaviour and input/output ports.
+There are two types of models, *atomic* and *coupled*. An atomic model describes the behavior of a system, while a coupled model describes a system as a network of components coupled together. These models are in the modular form, which means their interactions are restricted to happen through identified ports with a preestablished connection.
 
-While Quartz first goal is to provide means to describe discrete event models,
-discrete time models are also supported.
+The basic building blocks are *atomic* models, for which you can define a state,
+a behaviour and input/output ports. While Quartz first goal is to provide means to describe discrete event models, discrete time models are also supported.
 Their base classes are `Quartz::AtomicModel` and `Quartz::DTSS::AtomicModel`,
 respectively.
-
 While they have distinct APIs as for their behaviour, all atomic models share
 the same interface to define their state and their input/output ports.
 
@@ -50,7 +48,7 @@ Both `var` and `parameter` macros must receive a type declaration which is used 
 Default values *must* be declared using the type declaration or the assign notation.
 
 ```crystal
-state do 
+state do
   parameter c = 42
   var x : Int32 = 0
 end
@@ -58,12 +56,12 @@ end
 
 Default values are necessary because Quartz will instantiate a default initial state for each model.
 
-As it is too restrictive, default values can be lazily initialized through a block. 
+As it is too restrictive, default values can be lazily initialized through a block.
 This is typically necessary to initialize dependent variables.
 The block must be passed with a type declaration notation:
 
 ```crystal
-state do 
+state do
   parameter b = 3.2
   var y : Float64 { b }
 end
@@ -71,7 +69,7 @@ end
 
 ### Parametrization
 
-While an initial state is constructed using the declared default values, 
+While an initial state is constructed using the declared default values,
 it is possible to parameterize a model with a given instance.
 
 ```crystal
@@ -111,7 +109,7 @@ This input/output interface is used by hierarchical models to build more complex
 ### Interface
 
 The input/output interface is provided by the `Coupleable` module, which defines
-a common API for adding/deleting/getting ports. 
+a common API for adding/deleting/getting ports.
 
 Below an example that build the input/output interface
 
@@ -121,7 +119,7 @@ class MyModel < Quartz::AtomicModel
     add_input_port :in1
     add_input_port :in2
     add_output_port "out"
-  end 
+  end
 end
 ```
 
