@@ -184,7 +184,7 @@ When input events occurs, the following methods are called:
 1. `#external_transition(messages)` to change the state according to the inputs.
 2. `#time_advance` to plan the new future internal event.
 
-### Output values immediately after receiving inputs
+### Output values after receiving inputs
 
 An important thing to notice is that the output function is *not* called before the external transition, unlike it is for the internal transition.
 In this sense, atomic models are closer to [Moore machines](https://en.wikipedia.org/wiki/Mealy_machine) than to [Mealy machines](https://en.wikipedia.org/wiki/Moore_machine) because the outputs are only based on the current state, and not on the inputs.
@@ -197,8 +197,10 @@ While the state used for this purpose (busy) is not fictional, the triggered seq
 
 ### Elapsed time
 
-To keep track of how much time passed since the last state change, a crucial variable is used: the *elapsed time*.
+To keep track of how much time passed since the last state change, the *elapsed time* variable can be used.
 It is available through the `#elapsed` method and its value is updated along with the simulation before each state transition.
+
+
 
 ### Handling collisions between events
 
