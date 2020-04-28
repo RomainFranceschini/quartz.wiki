@@ -165,18 +165,46 @@ Such a simulation can go on forever unless a termination condition is set. Note 
 
 ## Reactive behaviour
 
-Let's focus on the last state transition expected to be defined by an atomic model: the *external transition*, which may be triggered at any point in time if inputs are available for the model.
+Let's focus on the last state transition expected to be defined by an atomic model: the *external transition*, which may be triggered at any point in time.
+In other words, no matter the current state planned duration, the external transition will perturbate the model.
+This is exactly what we should expect from a reactive system.
 
-This part is
+For example, when our cashier is available, he plans to become unavailable after 5min if no client shows up to avoid sitting indefinitely.
+If our cashier were a robot, waiting indefinitely would be modelled by planning an infinite duration for the available state.
+No matter the duration, what is important here is that we expect a client to interrupt this available state at some point.
 
-## Handling collisions between events
+### External transition
 
-## Initial state
+In Quartz, you should define the `#external_transition(messages)` method to react to external inputs.
+The `messages` parameter is a `Hash` mapping input ports to a list of input values (`Hash(InputPort, Array(Any))`).
+This means multiple inputs can arrive at the same time, even on the same input port.
 
-## Elapsed time
+When input events occurs, the following methods are called:
+
+1. `#external_transition(messages)` to change the state according to the inputs.
+2. `#time_advance` to plan the new future internal event.
+
+### Output values immediately after receiving inputs
+
+An important thing to notice is that the output function is *not* called before the external transition, unlike it is for the internal transition.
+In this sense, atomic models are closer to [Moore machines](https://en.wikipedia.org/wiki/Mealy_machine) than to [Mealy machines](https://en.wikipedia.org/wiki/Moore_machine) because the outputs are only based on the current state, and not on the inputs.
+
+This means that sending an output immediately after receiving an input requires the use of a *transient* state, which is completely fictional and only introduced for modelling purposes.
+The planned duration associated to this state is a duration of 0, which is allowed and triggers the output method.
+
+In our cashier example, processing the input usually takes time, unless a client with 0 articles arrives.
+While the state used for this purpose (busy) is not fictional, the triggered sequence of methods is the same: `#external_transition(messages)`, `#time_advance`, `#output`, and `#internal_transition`.
+
+### Elapsed time
+
+To keep track of how much time passed since the last state change, a crucial variable is used: the *elapsed time*.
+It is available through the `#elapsed` method and its value is updated along with the simulation before each state transition.
+
+### Handling collisions between events
 
 ## Common patterns
 
+### Initial state
 ### Generators (purely autonomous)
 ### Collectors (purely reactive)
 ### Passive models
