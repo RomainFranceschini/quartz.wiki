@@ -299,7 +299,7 @@ end
 
 Spoiler alert: it's wrong.
 
-While this seems straightforward, we have to keep in mind that right after `#external_transition` is called, the `#time_advance` method is also called so that the simulator knows our much time the cashier wants to stay in the same state.
+While this seems straightforward, we have to keep in mind that right after `#external_transition` is called, the `#time_advance` method is also called so that the simulator knows how much time the cashier wants to stay in the same state.
 
 So if our cashier is in the `Busy` state for 25s (the time necessary to process 10 articles) and a client interrupts the cashier 15 seconds after he started processing articles, the time advance function is going to return again 25s (`Quartz.duration(state.number_of_articles / throughput)`). The cashier will spend in total 35s in the busy state instead of 25.
 
@@ -396,7 +396,7 @@ The time sequence would be as follows if no input occurs:
 
 ### When inputs and internal events occurs simultaneously
 
-The last important thing to consider is the possibility that an internal event may expires at the same time an input event occurs?
+The last important thing to consider is the possibility that an internal event may expires at the same time an input event occurs.
 
 This situation is known as an *event collision* and can be specicically adressed.
 A specific state transition, called *confluent transition* is used and literally represent the union of an internal event with an external event. It has a default behavior that can be overriden for the purpose of your model.
@@ -410,9 +410,7 @@ def confluent_transition(messages)
 end
 ```
 
-, which sequentially applies the internal transition and the external transition.
-
-While this is an appropriate handling of the conflict in many cases, you may want to reverse the applied order, or define a specific behaviour altogether.
+While this is an appropriate handling of the conflict in many cases, you may want to reverse the applied order of transitions, or define a specific behaviour altogether.
 
 In our example, such conflict can occur if a client arrives right when the cashier finishes with another client.
 
