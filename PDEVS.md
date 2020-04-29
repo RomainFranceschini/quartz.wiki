@@ -184,6 +184,37 @@ When input events occurs, the following methods are called:
 1. `#external_transition(messages)` to change the state according to the inputs.
 2. `#time_advance` to plan the new future internal event.
 
+Here's a first attempt in writing our cashier external transition:
+
+```crystal
+class Cashier < Quartz::AtomicModel
+  # ...
+  def external_transition(msg)
+    if state.phase.available?
+      n = msg[input_port(:articles)].map(&.as_i).sum
+      state.number_of_articles = n
+      state.phase = State::Phase::Busy
+    else
+      raise "No inputs should arrive when #{self} is unavailable"
+    end
+  end
+end
+```
+
+We only consider inputs when our cashier is available.
+In our case, we have only one input port, so we know for sure that `msg` contains inputs for the `input_port(:articles)` key.
+As we said earlier, even on the same input port it is possible that multiple inputs arrive simultaneously.
+
+For our cashier, it would mean that several clients arrive at the same time, each with their own shopping cart full of articles.
+What is going to be our policy then? We can either decide to process the sum of all articles as if it were only one client, or we can decide to select one of them, again according to some policy (randomly, based on a property, ...).
+
+In the external transition we defined, we chose the first option.
+We update the cashier state with the number of articles to process and change its phase to `Busy`.
+
+Note: If we chose to select only one client, the others will be silently ignored and their articles will never be processed unless the cashier has a way to put them back on the system, e.g. via a dedicated output port.
+
+When our cashier is not available, an exception is raised. While this may be useful to detect the mis-use of a model, there are more graceful ways to handle such cases. Read on to know how.
+
 ### Output values after receiving inputs
 
 An important thing to notice is that the output function is *not* called before the external transition, unlike it is for the internal transition.
@@ -200,13 +231,112 @@ While the state used for this purpose (busy) is not fictional, the triggered seq
 To keep track of how much time passed since the last state change, the *elapsed time* variable can be used.
 It is available through the `#elapsed` method and its value is updated along with the simulation before each state transition.
 
+This variable is crucial for the following use cases.
+
+#### Reschedule an internal event
+
+Let's decide to change our external transition to ignore clients coming in while the cashier is busy or unavailable, instead of raising an exception.
+
+So our revised transition would like this:
+
+```crystal
+def external_transition(msg)
+  if state.phase.available?
+    n = msg[input_port(:articles)].map(&.as_i).sum
+    state.number_of_articles = n
+    state.phase = State::Phase::Busy
+  end
+end
+```
+
+Disclaimer: it's wrong.
+
+While this seems straightforward, we have to keep in mind that right after `#external_transition` is called, the `#time_advance` method is also called so that the simulator knows our much time the cashier wants to stay in the same state.
+
+So if our cashier is in the `Busy` state for 25s (the time necessary to process 10 articles) and a client interrupts the cashier 15 seconds after he started processing articles, the time advance function is going to return again 25s (`Quartz.duration(state.number_of_articles / throughput)`). The cashier will spend in total 35s in the busy state instead of 25.
+
+To avoid such issue, we have take the elapsed time into account.
+In our case, there are two ways of doing this:
+
+- we substract `state.number_of_articles` with the amount of articles processed up to this point;
+- or, we introduce a new state variable that represents the planned duration associated with a state, e.g. `var planned_duration = 0.time_units`.
+
+While the first is simpler, option 2 is better because it also covers the case of a client showing up while the cashier in the `Unavailable` state, which should also be covered.
+
+So we need to revise our model a little bit:
+
+```crystal
+class Cashier < Quartz::AtomicModel
+  input :articles
+  output :available, :articles
+
+  state do
+    enum Phase
+      Available
+      Busy
+      Unavailable
+    end
+
+    parameter throughput = 0.4
+    var phase = Phase::Available
+    var number_of_articles = 0
+    var planned_duration : Quartz::Duration = 5 * 60.time_units
+  end
+
+  def time_advance : Quartz::Duration
+    state.planned_duration
+  end
+
+  def output
+    if state.phase.busy?
+      post state.number_of_articles, on: :articles
+    end
+    post state.phase.available?, on: :available
+  end
+
+  def external_transition(msg)
+    if state.phase.available?
+      n = msg[input_port(:articles)].map(&.as_i).sum
+      state.planned_duration = Quartz.duration(n / throughput)
+      state.number_of_articles = n
+      state.phase = State::Phase::Busy
+    else
+      state.planned_duration -= self.elapsed
+    end
+  end
+
+  def internal_transition
+    if state.phase.available?
+      state.phase = State::Phase::Unavailable
+      state.planned_duration = 15 * 60.time_units
+    else
+      state.phase = State::Phase::Available
+      state.planned_duration = 5 * 60.time_units
+    end
+  end
+end
+```
+
+#### Initial state
+
+The elapsed time can also be set during initialization.
+It will be taken into account by the simulator to calculate the next internal event, according to this formula :
+
+```crystal
+next_internal_event = model.time_advance - model.elapsed
+```
+
+This can be useful to initialize or restore a simulation in a particular state.
 
 
-### Handling collisions between events
+
+### When inputs and internal events occurs simultaneously
+
+Handling collisions between events
 
 ## Common patterns
 
-### Initial state
+
 ### Generators (purely autonomous)
 ### Collectors (purely reactive)
 ### Passive models
