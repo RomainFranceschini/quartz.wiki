@@ -8,6 +8,26 @@ Which state transition is triggered depends on the type of event that occurs, wh
 - an *internal event*, which is *planned autonomously* by the model to occur at a certain point in time;
 - or an *external event*, which may occur at any point in time. It is *unplanned* by the model and is used to carry one or multiple input values received through input ports so the model can *react* to it accordingly.
 
+As there are many subtleties to define such system, the remainder of this page is better read entirely.
+However, you can jump to a subsection if you're familiar with Quartz or with the PDEVS formalism:
+
+- [Running example](#running-example)
+- [Autonomous behaviour](#autonomous-behaviour)
+  - [Planning the duration of a state](#planning-the-duration-of-a-state)
+  - [Sending outputs](#sending-outputs)
+  - [Internal state transition](#internal-state-transition)
+  - [Wrap-up](#wrap-up)
+- [Reactive behaviour](#reactive-behaviour)
+  - [External transition](#external-transition)
+  - [Output values after receiving inputs](#output-values-after-receiving-inputs)
+  - [Elapsed time](#elapsed-time)
+    - [Reschedule an internal event](#reschedule-an-internal-event)
+    - [Initial state](#initial-state)
+  - [When inputs and internal events occurs simultaneously](#when-inputs-and-internal-events-occurs-simultaneously)
+- [Common patterns](#common-patterns)
+  - [Generators](#generators)
+  - [Collectors](#collectors)
+
 ## Running example
 
 Let's take a running example to incrementally describe the behaviour of a simple system.
@@ -412,10 +432,73 @@ end
 
 While this is an appropriate handling of the conflict in many cases, you may want to reverse the applied order of transitions, or define a specific behaviour altogether.
 
-In our example, such conflict can occur if a client arrives right when the cashier finishes with another client.
+Note: In any case, that means that outputs are already sent (recall the sequence of transitions).
+
+In our example, such conflict can occur if a client arrives when the cashier finishes with a first client.
 
 ## Common patterns
 
-### Generators (purely autonomous)
-### Collectors (purely reactive)
-### Passive models
+While you learned how to effectively mix autonomous and reactive behaviour, this section provides examples to common patterns, such as generators and collectors.
+The former are purely autonomous while the latter are purely reactive.
+
+### Generators
+
+As their names suggest, generators are used to send values over one or several outputs ports and don't expect any input.
+
+They are typically used to generate a sequence of values, from a statistical distribution or from data points stored in a file or in a database.
+
+Below is an example that generates random numbers between 0 and 1 from a uniform distribution every 1 time unit:
+
+```crystal
+class RandomGenerator < Quartz::AtomicModel
+  output :out
+
+  state { parameter prng = Random.new }
+
+  def time_advance : Quartz::Duration
+    1.time_unit
+  end
+
+  def output
+    post prng.rand, on: :out
+  end
+
+  def internal_transition
+  end
+
+  def external_transition(bag)
+  end
+end
+```
+
+### Collectors
+
+Collectors are the exact opposive of generators.
+They feature a *passive* behaviour, waiting indefinitely until inputs wakes them up to do a task.
+
+Quartz provides the `PassiveBehavior` mix-in to help define such models.
+It defines an empty behaviour to the `#output`, `#internal_transition` and defines a `#time_advance` methods that returns an *infinite* duration.
+
+Below is an example that counts the total number of inputs received:
+
+```crystal
+class Counter < Quartz::AtomicModel
+  include Quartz::PassiveBehavior
+
+  state { var count = 0 }
+
+  def external_transition(messages)
+    self.each_input_port do |input_port|
+      if messages.has_key?(input_port)
+        state.count += messages[input_port].size
+      end
+    end
+  end
+end
+```
+
+***
+
+In the next section you'll learn how to couple models together to form a network of components. Yay!
+
+[Next: Hierarchical models](Coupled).
