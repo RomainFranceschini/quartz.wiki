@@ -88,7 +88,7 @@ m2 = ReceiverModel.new("receiver")
 root = Quartz::CoupledModel.new("root")
 root << m1 << m2
 
-root.attach(m1.output_port("out")) do |outputs|
+root.attach(m1.output_port("out"), m2.input_port("in")) do |outputs|
   outputs.map { |v| Quartz::Any.new(v.as_f.round) }
 end
 ```
@@ -104,11 +104,11 @@ If we want to have a deeper hierarchy, we will have to define other type of coup
 
 ### External input couplings
 
-External input couplings maps two input ports from a coupled model to a sub-model.
-This can be done using the `#attach` method
+External input couplings maps two input ports from a coupled model to one of its child model.
+They can be constructed using the `#attach` method:
 
 ```crystal
-root_coupled_model.attach(
+coupled_model.attach(
   coupled_model.input_port("inport"),
   submodel.input_port("inport")
 )
@@ -117,9 +117,9 @@ root_coupled_model.attach(
 or using the `#attach_input` by using names instead of references:
 
 ```crystal
-root_coupled_model.attach_input("inport", to: "inport", of: "child")
+coupled_model.attach_input("inport", to: "inport", of: "child")
 # or 
-root_coupled_model.attach_input("inport", to: "inport", of: child)
+coupled_model.attach_input("inport", to: "inport", of: child)
 ```
 
 Note: transducers blocks can also be used.
@@ -134,14 +134,38 @@ cm = Quartz::CoupledModel.new("collectors").tap do |coupled|
   col2 = Collector1.new("col2")
   coupled << col1 << col2
   
-  coupled.attach()
+  coupled.attach(coupled.input_port("in"), col1.input_port("in"))
+  coupled.attach(coupled.input_port("in"), col2.input_port("in"))
 end
 
 root << a << cm
-
-root.attach(m1.output_port("out")) do |outputs|
-  outputs.map { |v| Quartz::Any.new(v.as_f.round) }
-end
+root.attach(a.output_port("out"), cm.input_port("in"))
 ```
 
 ### External output couplings 
+
+External output couplings maps two output ports from a model to its parent coupled model.
+They can be constructed using the `#attach` method:
+
+```crystal
+coupled_model.attach(
+  submodel.output_port("out")
+  coupled_model.output_port("out"),
+)
+```
+
+or using the `#attach_output` by using names instead of references:
+
+```crystal
+coupled_model.attach_output("out", of: "child", to: "out")
+# or 
+coupled_model.attach_output("out", of: child, to: "out")
+```
+
+Note: transducers blocks can also be used.
+
+***
+
+Congratulations! You mastered atomic and coupled models with Quartz.
+
+From here, you can jump to [Running simulations](Simulation) or keep reading on more specific type of models supported in this tool, the next being [discrete-time models](DTSS).
