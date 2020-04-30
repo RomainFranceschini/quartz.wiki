@@ -163,4 +163,4 @@ To learn how you can send or read values to/from prots, jump to the next pages a
 
 ***
 
-[Next: Discrete event models](PDEVS), or [skip to: discrete time models](DTSS)
+[Next: Discrete event models](PDEVS)
