@@ -8,6 +8,7 @@ The following features are considered:
 - [ ] Distributed simulations
   - [x] MPI bindings (see [mpi.cr](https://github.com/RomainFranceschini/mpi.cr/))
   - [x] Model serialization
+  - [ ] Disallow symbols as names
   - [ ] Allow reading external inputs from IO (file e.g. CSV, socket)
   - [ ] Forward external outputs to IO
   - [ ] Implement conservative approach
